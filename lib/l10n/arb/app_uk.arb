@@ -10435,7 +10435,7 @@
       }
     }
   },
-  "linkPairUsePin": "Використати PIN",
+"linkPairUsePin": "Використати PIN",
   "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
   "linkPairWithoutPin": "З’єднати без PIN-коду",
   "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
@@ -10446,6 +10446,13 @@
   "linkPairRequestExpired": "Термін дії запиту минув. Спробуйте ще раз.",
   "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
   "linkPairFingerprint": "Перевірте відбиток комп’ютера: {fingerprint}",
-  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}}
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Публічна адреса",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Пропозиція цього комп’ютера: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Введіть HTTPS-адресу без шляху.",
+  "linkPublicIdentityTitle": "Ідентичність публічної точки доступу змінилася",
+  "linkPublicIdentityMessage": "Ця адреса більше не відповідає спареному вузлу Link. Змініть або очистьте публічну адресу; збережений відбиток Link не змінено."
 
 }

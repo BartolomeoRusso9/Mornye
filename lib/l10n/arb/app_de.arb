@@ -10435,7 +10435,7 @@
       }
     }
   },
-  "linkPairUsePin": "PIN verwenden",
+"linkPairUsePin": "PIN verwenden",
   "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
   "linkPairWithoutPin": "Ohne PIN koppeln",
   "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
@@ -10446,6 +10446,13 @@
   "linkPairRequestExpired": "Die Kopplungsanfrage ist abgelaufen. Versuche es erneut.",
   "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
   "linkPairFingerprint": "Prüfe den Fingerabdruck des Computers: {fingerprint}",
-  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}}
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Öffentliche Adresse",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Vorschlag dieses Computers: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Gib einen HTTPS-Ursprung ohne Pfad ein.",
+  "linkPublicIdentityTitle": "Identität des öffentlichen Endpunkts geändert",
+  "linkPublicIdentityMessage": "Diese Adresse verweist nicht mehr auf den gekoppelten Link-Host. Bearbeite oder lösche die öffentliche Adresse. Der gespeicherte Link-Fingerabdruck bleibt erhalten."
 
 }

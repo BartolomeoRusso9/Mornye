@@ -10435,7 +10435,7 @@
       }
     }
   },
-  "linkPairUsePin": "PIN gebruiken",
+"linkPairUsePin": "PIN gebruiken",
   "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
   "linkPairWithoutPin": "Koppelen zonder pincode",
   "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
@@ -10446,6 +10446,13 @@
   "linkPairRequestExpired": "Het koppelverzoek is verlopen. Probeer het opnieuw.",
   "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
   "linkPairFingerprint": "Controleer de vingerafdruk van de computer: {fingerprint}",
-  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}}
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Openbaar adres",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Voorgesteld door deze computer: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Voer een HTTPS-origin zonder pad in.",
+  "linkPublicIdentityTitle": "Identiteit van openbaar eindpunt gewijzigd",
+  "linkPublicIdentityMessage": "Dit adres verwijst niet meer naar de gekoppelde Link-host. Bewerk of wis het openbare adres; de opgeslagen Link-vingerafdruk blijft behouden."
 
 }

@@ -10435,7 +10435,7 @@
       }
     }
   },
-  "linkPairUsePin": "Utiliser le code PIN",
+"linkPairUsePin": "Utiliser le code PIN",
   "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
   "linkPairWithoutPin": "Associer sans code PIN",
   "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
@@ -10446,6 +10446,13 @@
   "linkPairRequestExpired": "La demande d’association a expiré. Réessayez.",
   "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
   "linkPairFingerprint": "Vérifiez l’empreinte de l’ordinateur : {fingerprint}",
-  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}}
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Adresse publique",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Suggestion de cet ordinateur : {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Saisissez une origine HTTPS sans chemin.",
+  "linkPublicIdentityTitle": "L’identité du point de terminaison public a changé",
+  "linkPublicIdentityMessage": "Cette adresse ne correspond plus à l’hôte Link associé. Modifiez ou effacez l’adresse publique ; l’empreinte Link enregistrée est conservée."
 
 }

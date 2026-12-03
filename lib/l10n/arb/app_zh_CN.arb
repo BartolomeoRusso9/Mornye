@@ -10435,7 +10435,7 @@
       }
     }
   },
-  "linkPairUsePin": "使用 PIN",
+"linkPairUsePin": "使用 PIN",
   "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
   "linkPairWithoutPin": "无需 PIN 配对",
   "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
@@ -10446,6 +10446,13 @@
   "linkPairRequestExpired": "配对请求已过期，请重试。",
   "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
   "linkPairFingerprint": "请核对电脑指纹：{fingerprint}",
-  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}}
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "公共地址",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "此电脑建议：{url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "请输入不带路径的 HTTPS 源站地址。",
+  "linkPublicIdentityTitle": "公共端点身份已更改",
+  "linkPublicIdentityMessage": "此地址不再对应已配对的 Link 主机。请编辑或清除公共地址；已保存的 Link 指纹保持不变。"
 
 }

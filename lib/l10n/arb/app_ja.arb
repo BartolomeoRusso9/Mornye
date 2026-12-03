@@ -10435,7 +10435,7 @@
       }
     }
   },
-  "linkPairUsePin": "PIN を使う",
+"linkPairUsePin": "PIN を使う",
   "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
   "linkPairWithoutPin": "PINなしでペア設定",
   "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
@@ -10446,6 +10446,13 @@
   "linkPairRequestExpired": "ペア設定のリクエストが期限切れです。もう一度お試しください。",
   "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
   "linkPairFingerprint": "パソコンのフィンガープリントを確認してください: {fingerprint}",
-  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}}
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "公開アドレス",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "このパソコンからの候補: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "パスのない HTTPS オリジンを入力してください。",
+  "linkPublicIdentityTitle": "公開エンドポイントの識別情報が変更されました",
+  "linkPublicIdentityMessage": "このアドレスはペア設定した Link ホストを識別できなくなりました。公開アドレスを編集または削除してください。保存済みの Link フィンガープリントは保持されています。"
 
 }

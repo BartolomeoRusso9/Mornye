@@ -4153,7 +4153,7 @@
   "settingsSearchNoResults": "Nenhuma configuração corresponde a \"{query}\"",
   "nowPlayingPreviousTrack": "Faixa anterior",
   "nowPlayingNextTrack": "Próxima faixa",
-  "linkPairUsePin": "Usar PIN",
+"linkPairUsePin": "Usar PIN",
   "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
   "linkPairWithoutPin": "Emparelhar sem PIN",
   "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
@@ -4164,6 +4164,13 @@
   "linkPairRequestExpired": "O pedido de emparelhamento expirou. Tente novamente.",
   "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
   "linkPairFingerprint": "Confirme a impressão digital do computador: {fingerprint}",
-  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}}
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Endereço público",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Sugerido por este computador: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Introduza uma origem HTTPS sem caminho.",
+  "linkPublicIdentityTitle": "A identidade do endpoint público mudou",
+  "linkPublicIdentityMessage": "Este endereço já não identifica o host Link emparelhado. Edite ou limpe o endereço público; a impressão digital Link guardada foi mantida."
 
 }
