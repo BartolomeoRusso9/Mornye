@@ -1093,8 +1093,9 @@ class LinkClientController extends Notifier<LinkClientState> {
     final updated = servers
         .where((server) => server.serverId == serverId)
         .firstOrNull;
-    if (updated != null && state.activeServerId == serverId) {
-      _session?.updateServer(updated);
+    final session = _sessions[serverId];
+    if (updated != null && session != null) {
+      session.updateServer(updated);
     }
   });
 

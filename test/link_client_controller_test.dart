@@ -179,7 +179,7 @@ void main() {
     expect(harness.pairing.requestPending, [true, false]);
     expect(record.fingerprint, target.fingerprint);
     expect(harness.bridge.connections[record.connectionId]?.apiKey, 'key-1');
-    expect(harness.state.activeServerId, 'a');
+    expect(harness.state.activeServerId, isNull);
   });
 
   test(
@@ -286,15 +286,20 @@ void main() {
         paired.suggestedPublicAddress,
       );
       expect(
-        harness.state.activeServer?.publicAddress,
+        harness.state.servers.single.publicAddress,
         'https://music.example.net',
       );
-      expect(harness.state.activeServer?.address, target.address);
+      expect(harness.state.servers.single.address, target.address);
+      expect(
+        harness.sessions.single.server.publicAddress,
+        'https://music.example.net',
+      );
 
       await harness.controller.setPublicAddress(paired.serverId, null);
-      expect(harness.state.activeServer?.publicAddress, isNull);
+      expect(harness.state.servers.single.publicAddress, isNull);
+      expect(harness.sessions.single.server.publicAddress, isNull);
       expect(
-        harness.state.activeServer?.suggestedPublicAddress,
+        harness.state.servers.single.suggestedPublicAddress,
         'https://music.example.net',
       );
     },
@@ -315,7 +320,7 @@ void main() {
     );
     await pumpEventQueue();
 
-    final saved = harness.state.activeServer!;
+    final saved = harness.state.servers.single;
     expect(saved.publicAddress, 'https://music.example.net');
     expect(saved.publicAddressInvalid, isTrue);
     expect(saved.address, paired.address);
