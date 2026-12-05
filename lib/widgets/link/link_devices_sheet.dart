@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mornye/l10n/l10n.dart';
 import 'package:mornye/providers/music_player_provider.dart';
+import 'package:mornye/services/link/client/link_client_controller.dart';
 import 'package:mornye/services/link/features/link_desktop_remote.dart';
 import 'package:mornye/services/link/features/link_downloads.dart';
 import 'package:mornye/services/link/features/link_connect_devices.dart';
@@ -52,7 +53,12 @@ class LinkDevicesButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(linkPhoneClientProvider) == null) {
+    final hasPairedDevices = ref
+        .watch(linkClientControllerProvider)
+        .servers
+        .isNotEmpty;
+    final client = ref.watch(linkPhoneClientProvider);
+    if (!hasPairedDevices && client == null) {
       return const SizedBox.shrink();
     }
     final remote = ref.watch(activeRemotePlaybackProvider);
@@ -90,7 +96,8 @@ class LinkDevicesButton extends ConsumerWidget {
 }
 
 /// The body of the Devices sheet: picks where the music plays, this phone,
-/// the paired desktop or both together, then lists the desktop's downloads.
+/// any paired computer, or both together, then lists the selected computer's
+/// downloads.
 /// The choice that plays is checked and does nothing when tapped again; the
 /// player screens show and drive whichever device owns the queue. Choosing
 /// one device while both play together ends it there.
@@ -101,18 +108,21 @@ class LinkDevicesSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final linkState = ref.watch(linkClientControllerProvider);
     final client = ref.watch(linkPhoneClientProvider);
-    if (client == null) {
-      return const SizedBox.shrink();
-    }
+    final servers = linkState.servers.isNotEmpty
+        ? linkState.servers
+        : [if (client != null) client.server];
+    if (servers.isEmpty) return const SizedBox.shrink();
     final remote = ref.watch(linkDesktopRemoteProvider);
     final onDesktop = ref.watch(linkPlaysOnDesktopProvider);
+    final selectedServerId =
+        linkState.activeServerId ?? client?.server.serverId;
     final phoneHasTrack = ref.watch(
       localMediaItemProvider.select((state) => state.value != null),
     );
     final desktopHasTrack = remote.player?.track != null;
     final l10n = context.l10n;
-    final name = linkDesktopName(client);
     final connected = remote.connection == LinkConnectionState.connected;
     final together = ref.watch(linkPlayTogetherProvider);
     final connectDevices = ref.watch(linkConnectDevicesProvider);
@@ -127,6 +137,17 @@ class LinkDevicesSheet extends ConsumerWidget {
       Icons.check,
       color: Theme.of(context).colorScheme.primary,
     );
+    LinkConnectionState connectionOf(LinkServerRecord server) =>
+        linkState.servers.isEmpty
+        ? remote.connection
+        : linkState.connectionFor(server.serverId);
+    String nameOf(LinkServerRecord server) {
+      final serverClient =
+          ref.watch(linkClientForServerProvider(server.serverId)) ??
+          (client?.server.serverId == server.serverId ? client : null);
+      if (serverClient != null) return linkDesktopName(serverClient);
+      return linkServerName(server);
+    }
 
     void choose(void Function(BuildContext root) action) {
       final root = Navigator.of(context, rootNavigator: true).context;
@@ -144,15 +165,9 @@ class LinkDevicesSheet extends ConsumerWidget {
       }
     }
 
-    void playOnDesktop(BuildContext root) {
-      // What plays here moves there. A paused phone leaves the desktop's
-      // own song in place unless the desktop has none.
-      final phonePlaying = ref.read(playbackPlayingProvider);
-      if (phonePlaying || (phoneHasTrack && !desktopHasTrack)) {
-        unawaited(linkPlayOnDesktop(root, ref));
-      } else {
-        ref.read(linkPlaysOnDesktopProvider.notifier).set(true);
-      }
+    void playOnDesktop(BuildContext root, String serverId) {
+      final handoff = ref.read(playbackPlayingProvider);
+      unawaited(linkSelectDesktop(root, ref, serverId, handoff: handoff));
     }
 
     // Both already hold the queue: the other device just stops.
@@ -165,6 +180,31 @@ class LinkDevicesSheet extends ConsumerWidget {
     final phoneChosen = !onDesktop && !together.active;
     final desktopChosen = onDesktop && !together.active;
 
+    SettingsItem desktopRow(int i, LinkServerRecord server) {
+      final chosen = desktopChosen && selectedServerId == server.serverId;
+      final connection = connectionOf(server);
+      return SettingsItem(
+        key: ValueKey('link-device-desktop-${server.serverId}'),
+        icon: server.isPhone ? Icons.phone_android : Icons.computer,
+        title: nameOf(server),
+        subtitle: switch (connection) {
+          LinkConnectionState.connected => l10n.linkConnectionConnected,
+          LinkConnectionState.connecting => l10n.linkConnectionConnecting,
+          LinkConnectionState.disconnected => l10n.linkConnectionDisconnected,
+        },
+        trailing: chosen ? check : null,
+        selected: chosen,
+        onTap: connection != LinkConnectionState.connected || chosen
+            ? null
+            : together.active
+            ? selectedServerId == server.serverId
+                  ? endTogether(onPhone: false)
+                  : null
+            : () => choose((root) => playOnDesktop(root, server.serverId)),
+        showDivider: i < servers.length - 1 || client != null,
+      );
+    }
+
     // A column, not a list view, so the sheet fits its few rows instead of
     // opening tall and mostly empty.
     return SingleChildScrollView(
@@ -176,8 +216,6 @@ class LinkDevicesSheet extends ConsumerWidget {
         children: [
           SettingsGroup(
             children: [
-              // Until the host lists its devices (or when it could not), the
-              // phone and the paired computer stay choosable as before.
               if (connectDevices.enabled &&
                   connectDevices.devices.isNotEmpty) ...[
                 for (final device in connectDevices.devices)
@@ -229,67 +267,57 @@ class LinkDevicesSheet extends ConsumerWidget {
                       ? () => choose(playHere)
                       : null,
                 ),
-                SettingsItem(
-                  key: const ValueKey('link-device-desktop'),
-                  icon: client.server.isPhone
-                      ? Icons.phone_android
-                      : Icons.computer,
-                  title: name,
-                  subtitle: switch (remote.connection) {
-                    LinkConnectionState.connected =>
-                      l10n.linkConnectionConnected,
-                    LinkConnectionState.connecting =>
-                      l10n.linkConnectionConnecting,
-                    LinkConnectionState.disconnected =>
-                      l10n.linkConnectionDisconnected,
-                  },
-                  trailing: desktopChosen ? check : null,
-                  selected: desktopChosen,
-                  onTap: !connected || desktopChosen
-                      ? null
-                      : together.active
-                      ? endTogether(onPhone: false)
-                      : () => choose(playOnDesktop),
-                ),
               ],
-              linkPlayTogetherItem(
-                context,
-                together: together,
-                name: name,
-                check: check,
-                onTap: connected && (phoneHasTrack || desktopHasTrack)
-                    ? () => unawaited(linkStartPlayTogether(context, ref))
-                    : null,
-                // Offline, the device row above already says why.
-                reason: connected ? l10n.linkPlayTogetherNothingPlaying : null,
-              ),
+              for (final (i, server) in servers.indexed) desktopRow(i, server),
+              if (client case final desktopClient?)
+                linkPlayTogetherItem(
+                  context,
+                  together: together,
+                  name: linkDesktopName(desktopClient),
+                  check: check,
+                  onTap: connected && (phoneHasTrack || desktopHasTrack)
+                      ? () => unawaited(linkStartPlayTogether(context, ref))
+                      : null,
+                  // Offline, the device row above already says why.
+                  reason: connected
+                      ? l10n.linkPlayTogetherNothingPlaying
+                      : null,
+                ),
             ],
           ),
-          const LinkPlayTogetherTiming(),
-          // A phone host runs no file changes for other phones.
-          if (client.server.supports(LinkHostFeatures.libraryJobs))
-            SettingsGroup(
-              children: [
-                SettingsItem(
-                  icon: Icons.history,
-                  title: l10n.linkFileJobs,
-                  subtitle: l10n.linkFileJobsSubtitle(name),
-                  onTap: () => choose(showLinkLibraryJobs),
-                ),
-              ],
-            ),
-          if (remote.downloads.isNotEmpty) ...[
-            SettingsSectionHeader(title: l10n.linkDesktopDownloads(name)),
-            SettingsGroup(
-              children: [
-                for (var i = 0; i < remote.downloads.length; i++)
-                  LinkDesktopDownloadRow(
-                    key: ValueKey('link-download-${remote.downloads[i].id}'),
-                    download: remote.downloads[i],
-                    showDivider: i < remote.downloads.length - 1,
+          if (client case final desktopClient?) ...[
+            const LinkPlayTogetherTiming(),
+            // A phone host runs no file changes for other phones.
+            if (desktopClient.server.supports(LinkHostFeatures.libraryJobs))
+              SettingsGroup(
+                children: [
+                  SettingsItem(
+                    icon: Icons.history,
+                    title: l10n.linkFileJobs,
+                    subtitle: l10n.linkFileJobsSubtitle(
+                      linkDesktopName(desktopClient),
+                    ),
+                    onTap: () => choose(showLinkLibraryJobs),
                   ),
-              ],
-            ),
+                ],
+              ),
+            if (remote.downloads.isNotEmpty) ...[
+              SettingsSectionHeader(
+                title: l10n.linkDesktopDownloads(
+                  linkDesktopName(desktopClient),
+                ),
+              ),
+              SettingsGroup(
+                children: [
+                  for (var i = 0; i < remote.downloads.length; i++)
+                    LinkDesktopDownloadRow(
+                      key: ValueKey('link-download-${remote.downloads[i].id}'),
+                      download: remote.downloads[i],
+                      showDivider: i < remote.downloads.length - 1,
+                    ),
+                ],
+              ),
+            ],
           ],
         ],
       ),

@@ -397,6 +397,11 @@ void main() {
       expect(harness.state.issueFor('a'), LinkSessionIssue.unreachable);
       expect(harness.state.connectionFor('b'), LinkConnectionState.connected);
       expect(harness.clientFor('b'), same(b));
+
+      b.emit(LinkConnectionState.disconnected, LinkSessionIssue.unauthorized);
+      await pumpEventQueue();
+      expect(harness.state.issueFor('b'), LinkSessionIssue.unauthorized);
+      expect(harness.state.issue, LinkSessionIssue.unreachable);
     },
   );
 
@@ -873,6 +878,23 @@ void main() {
     expect(session.calls.last, 'update https://10.0.0.7:47710');
   });
 
+  test('a rejected pairing no longer keeps discovery running', () async {
+    final harness = await _started();
+    await harness.controller.pair(linkTestTarget('a'), '123456');
+    await pumpEventQueue();
+    final session = harness.sessions.single;
+    expect(harness.state.discovery, LinkDiscoveryStatus.searching);
+
+    session.emit(
+      LinkConnectionState.disconnected,
+      LinkSessionIssue.unauthorized,
+    );
+    await pumpEventQueue();
+
+    expect(harness.browser.stopped, 1);
+    expect(harness.state.discovery, LinkDiscoveryStatus.idle);
+  });
+
   test('another certificate under a known id is not followed', () async {
     final harness = await _started();
     await harness.controller.pair(linkTestTarget('a'), '123456');
@@ -1026,28 +1048,48 @@ void main() {
   test('an idle Android phone remains available after backgrounding', () async {
     final harness = await _started();
     await harness.controller.pair(linkTestTarget('a'), '123456');
+    await harness.controller.pair(
+      linkTestTarget('b', host: '10.0.0.3'),
+      '654321',
+    );
     await pumpEventQueue();
     await harness.controller.setActive('a');
     await pumpEventQueue();
-    final session = harness.sessions.single;
+    final session = harness.sessions.first;
     await harness.controller.setActive('a');
     await pumpEventQueue();
     session.emit(LinkConnectionState.connected);
     await pumpEventQueue();
 
     await _lifecycle([AppLifecycleState.hidden, AppLifecycleState.paused]);
-    expect(session.calls, ['start']);
+    expect(session.calls, contains('start'));
     expect(harness.state.connection, LinkConnectionState.connected);
-    expect(harness.backgroundConnections, ['Desktop a']);
+    expect(harness.backgroundConnections, [
+      'Desktop a',
+      'Desktop a, Desktop b',
+    ]);
+    final calls = [...session.calls];
 
     // No playback or transfer lease is needed for the PC to see this phone.
     harness.keepConnected(true);
     harness.keepConnected(false);
     await pumpEventQueue();
-    expect(session.calls, ['start']);
+    expect(session.calls, calls);
+    await harness.controller.forget('b', removeLibrary: false);
+    await pumpEventQueue();
+    expect(harness.backgroundConnections, [
+      'Desktop a',
+      'Desktop a, Desktop b',
+      'Desktop a',
+    ]);
     await harness.controller.forget('a', removeLibrary: false);
     await pumpEventQueue();
-    expect(harness.backgroundConnections, ['Desktop a', null]);
+    expect(harness.backgroundConnections, [
+      'Desktop a',
+      'Desktop a, Desktop b',
+      'Desktop a',
+      null,
+    ]);
     expect(session.disposed, isTrue);
   });
 

@@ -266,7 +266,8 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
     final l10n = context.l10n;
     final permissionDenied =
         state.discovery == LinkDiscoveryStatus.permissionDenied ||
-        state.issue == LinkSessionIssue.localNetworkPermission;
+        state.issue == LinkSessionIssue.localNetworkPermission ||
+        state.issues.values.contains(LinkSessionIssue.localNetworkPermission);
     return [
       if (permissionDenied)
         SettingsInfoCard(
@@ -347,42 +348,22 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
 
   Widget _pairedRow(LinkClientState state, LinkServerRecord record) {
     final l10n = context.l10n;
-    final active = record.serverId == state.activeServerId;
     final connection = state.connectionFor(record.serverId);
     final issue = state.issueFor(record.serverId);
     final scheme = Theme.of(context).colorScheme;
     return SettingsItem(
       icon: record.isPhone ? Icons.phone_android : Icons.computer,
       showIconInMornye: true,
-      iconColor: issue != null
+      iconColor: issue != null && issue != LinkSessionIssue.unreachable
           ? scheme.error
           : connection == LinkConnectionState.connected
           ? scheme.primary
           : null,
       title: record.name,
-      titleTrailing: active
-          ? Text(
-              l10n.linkActive,
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: scheme.primary),
-            )
-          : connection == LinkConnectionState.connected
-          ? Text(
-              l10n.linkStateInactive,
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: scheme.primary),
-            )
-          : null,
       subtitle: '${_status(state, record)} · ${Uri.parse(record.address).host}',
-      onTap: _busy
-          ? null
-          : active
-          ? (connection == LinkConnectionState.disconnected
-                ? () => _controller.retryServer(record.serverId)
-                : null)
-          : () => _controller.setActive(record.serverId),
+      onTap: !_busy && connection == LinkConnectionState.disconnected
+          ? () => _controller.retryServer(record.serverId)
+          : null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

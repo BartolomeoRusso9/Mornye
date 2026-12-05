@@ -18,6 +18,7 @@ import 'package:mornye/services/network_storage_service.dart';
 import 'package:mornye/services/source_deletion_events.dart';
 import 'package:mornye/utils/file_access.dart';
 
+import 'support/async_utils.dart' show until;
 import 'support/link_desktop_fakes.dart';
 import 'support/link_fakes.dart'
     show FakeLinkClient, FakeLibraryRows, linkLocalRow;
@@ -276,6 +277,11 @@ void main() {
       final phone = sources();
       final name = '${_fileId(1)}.m4a';
       final resolved = phone.resolve(sourceId, name);
+      await until(() => sent.isNotEmpty);
+      expect(
+        phone.onMessage(_phone, {...sendingMessage(name), 'streamable': false}),
+        isTrue,
+      );
       await until(() => sent.isNotEmpty);
       phone.onMessage(_phone, {...sendingMessage(name), 'streamable': false});
       var done = false;
