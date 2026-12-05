@@ -742,7 +742,7 @@ void main() {
         final phone = sources();
         final name = '${_fileId(1)}.flac';
         final pending = phone.metadata(sourceId, name);
-        await pumpEventQueue();
+        await until(() => sent.isNotEmpty);
         expect(sent, hasLength(1));
         final request = sent.single;
         expect(request.deviceId, _phone);

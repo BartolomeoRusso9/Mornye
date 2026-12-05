@@ -10434,5 +10434,25 @@
         "type": "String"
       }
     }
-  }
+  },
+"linkPairUsePin": "Usa PIN",
+  "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
+  "linkPairWithoutPin": "Abbina senza PIN",
+  "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
+  "linkPairRequestPending": "Consenti questa richiesta sul computer per completare l’abbinamento.",
+  "@linkPairRequestPending": {"description": "Prompt shown while the computer approves pairing"},
+  "linkPairRequestDenied": "Il computer ha rifiutato la richiesta di abbinamento.",
+  "@linkPairRequestDenied": {"description": "Shown when the computer denies pairing"},
+  "linkPairRequestExpired": "La richiesta di abbinamento è scaduta. Riprova.",
+  "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
+  "linkPairFingerprint": "Confronta l’impronta del computer: {fingerprint}",
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Indirizzo pubblico",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Suggerito da questo computer: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Inserisci un’origine HTTPS senza percorso.",
+  "linkPublicIdentityTitle": "Identità dell’endpoint pubblico cambiata",
+  "linkPublicIdentityMessage": "Questo indirizzo non identifica più l’host Link abbinato. Modifica o rimuovi l’indirizzo pubblico; l’impronta Link salvata è stata conservata."
+
 }

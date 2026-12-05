@@ -17,6 +17,9 @@ String linkPairingErrorMessage(AppLocalizations l10n, LinkPairingError error) =>
       LinkPairingError.badPin => l10n.linkErrorBadPin,
       LinkPairingError.pairingClosed => l10n.linkErrorPairingClosed,
       LinkPairingError.tooManyAttempts => l10n.linkErrorTooManyAttempts,
+      LinkPairingError.requestDenied => l10n.linkPairRequestDenied,
+      LinkPairingError.requestExpired => l10n.linkPairRequestExpired,
+      LinkPairingError.cancelled => l10n.linkErrorFailed,
       LinkPairingError.certificateMismatch => l10n.linkErrorCertificate,
       LinkPairingError.incompatible => l10n.linkErrorIncompatible,
       LinkPairingError.invalidAddress => l10n.linkErrorInvalidAddress,
@@ -26,6 +29,145 @@ String linkPairingErrorMessage(AppLocalizations l10n, LinkPairingError error) =>
       LinkPairingError.timeout => l10n.linkErrorTimeout,
       LinkPairingError.failed => l10n.linkErrorFailed,
     };
+
+enum LinkPairMethod { pin, request }
+
+/// Lets a host with `pair.request` offer approval-based pairing alongside
+/// the existing PIN flow.
+class LinkPairMethodDialog extends StatelessWidget {
+  const LinkPairMethodDialog({
+    super.key,
+    required this.serverName,
+    required this.shortFingerprint,
+  });
+
+  final String serverName;
+  final String shortFingerprint;
+
+  @override
+  Widget build(BuildContext context) => AppAlertDialog(
+    title: Text(context.l10n.linkPinTitle(serverName)),
+    content: Text(context.l10n.linkPairFingerprint(shortFingerprint)),
+    actions: [
+      AppDialogAction(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(context.l10n.dialogCancel),
+      ),
+      AppDialogAction(
+        onPressed: () => Navigator.of(context).pop(LinkPairMethod.pin),
+        child: Text(context.l10n.linkPairUsePin),
+      ),
+      AppDialogAction(
+        filled: true,
+        onPressed: () => Navigator.of(context).pop(LinkPairMethod.request),
+        child: Text(context.l10n.linkPairWithoutPin),
+      ),
+    ],
+  );
+}
+
+/// Shows the computer fingerprint while a pairing request waits for approval.
+class LinkPairRequestDialog extends StatefulWidget {
+  const LinkPairRequestDialog({
+    super.key,
+    required this.serverName,
+    required this.shortFingerprint,
+    required this.onPair,
+  });
+
+  final String serverName;
+  final String shortFingerprint;
+  final Future<void> Function(
+    LinkPairingCancellation cancellation,
+    void Function(bool pending) onPending,
+  )
+  onPair;
+
+  @override
+  State<LinkPairRequestDialog> createState() => _LinkPairRequestDialogState();
+}
+
+class _LinkPairRequestDialogState extends State<LinkPairRequestDialog> {
+  final _cancellation = LinkPairingCancellation();
+  var _pending = false;
+  var _busy = true;
+  LinkPairingError? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _pair());
+  }
+
+  @override
+  void dispose() {
+    // Closing the dialog any other way (Back, a route change) must not leave
+    // the request waiting: a later approval would pair this phone unseen.
+    _cancellation.cancel();
+    super.dispose();
+  }
+
+  Future<void> _pair() async {
+    if (!mounted) return;
+    try {
+      await widget.onPair(_cancellation, (pending) {
+        if (mounted) setState(() => _pending = pending);
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } on LinkPairingException catch (error) {
+      if (!mounted || error.error == LinkPairingError.cancelled) return;
+      setState(() {
+        _busy = false;
+        _error = error.error;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = LinkPairingError.failed;
+      });
+    }
+  }
+
+  void _cancel() {
+    _cancellation.cancel();
+    Navigator.of(context).pop(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return AppAlertDialog(
+      title: Text(l10n.linkPinTitle(widget.serverName)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.linkPairFingerprint(widget.shortFingerprint)),
+          const SizedBox(height: 12),
+          if (_pending || _busy) Text(l10n.linkPairRequestPending),
+          if (_error case final error?) ...[
+            const SizedBox(height: 12),
+            Text(
+              linkPairingErrorMessage(l10n, error),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+          if (_busy) ...[
+            const SizedBox(height: 12),
+            const AppProgressIndicator.linear(),
+          ],
+        ],
+      ),
+      actions: [
+        AppDialogAction(onPressed: _cancel, child: Text(l10n.dialogCancel)),
+      ],
+    );
+  }
+}
 
 /// Host and port from what someone typed: `192.168.1.20`, `host:47710`,
 /// `https://[fe80::2]:47710/` and the like. [portInput] is used when the
@@ -214,6 +356,104 @@ class _LinkPinDialogState extends State<LinkPinDialog> {
           filled: true,
           onPressed: _busy || !_complete ? null : _submit,
           child: Text(l10n.linkPair),
+        ),
+      ],
+    );
+  }
+}
+
+/// Edits this host's user-selected public HTTPS origin. A host advertisement
+/// only pre-fills the field and never activates itself.
+class LinkPublicUrlDialog extends StatefulWidget {
+  const LinkPublicUrlDialog({
+    super.key,
+    required this.currentAddress,
+    required this.suggestedAddress,
+  });
+
+  final String? currentAddress;
+  final String? suggestedAddress;
+
+  @override
+  State<LinkPublicUrlDialog> createState() => _LinkPublicUrlDialogState();
+}
+
+class _LinkPublicUrlDialogState extends State<LinkPublicUrlDialog> {
+  late final TextEditingController _address = TextEditingController(
+    text: widget.currentAddress ?? widget.suggestedAddress ?? '',
+  );
+
+  @override
+  void dispose() {
+    _address.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final value = _address.text.trim();
+    final normalized = value.isEmpty ? null : linkPublicUrl(value);
+    final invalid = value.isNotEmpty && normalized == null;
+    final input = context.isMornye
+        ? CupertinoTextField(
+            autofocus: true,
+            controller: _address,
+            placeholder: l10n.linkPublicUrlHint,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            onChanged: (_) => setState(() {}),
+          )
+        : TextField(
+            autofocus: true,
+            controller: _address,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: l10n.linkPublicUrlTitle,
+              hintText: l10n.linkPublicUrlHint,
+              errorText: invalid ? l10n.linkPublicUrlError : null,
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (_) => setState(() {}),
+          );
+    return AppAlertDialog(
+      title: Text(l10n.linkPublicUrlTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          input,
+          if (context.isMornye && invalid) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.linkPublicUrlError,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ],
+          if (widget.suggestedAddress != null &&
+              widget.suggestedAddress != widget.currentAddress) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.linkPublicUrlSuggested(widget.suggestedAddress!),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        AppDialogAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.dialogCancel),
+        ),
+        AppDialogAction(
+          filled: true,
+          onPressed: invalid
+              ? null
+              : () => Navigator.of(context).pop(normalized ?? ''),
+          child: Text(MaterialLocalizations.of(context).saveButtonLabel),
         ),
       ],
     );

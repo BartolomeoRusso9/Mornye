@@ -12055,5 +12055,25 @@
   "albumSortSongs": "Urutkan Lagu",
   "albumSortAlbumOrder": "Urutan Album",
   "albumSortMostPlayed": "Paling Sering Diputar",
-  "albumSortCustom": "Urutan Sendiri"
+  "albumSortCustom": "Urutan Sendiri",
+"linkPairUsePin": "Gunakan PIN",
+  "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
+  "linkPairWithoutPin": "Pasangkan tanpa PIN",
+  "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
+  "linkPairRequestPending": "Setujui permintaan ini di komputer untuk menyelesaikan pemasangan.",
+  "@linkPairRequestPending": {"description": "Prompt shown while the computer approves pairing"},
+  "linkPairRequestDenied": "Komputer menolak permintaan pemasangan.",
+  "@linkPairRequestDenied": {"description": "Shown when the computer denies pairing"},
+  "linkPairRequestExpired": "Permintaan pemasangan kedaluwarsa. Coba lagi.",
+  "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
+  "linkPairFingerprint": "Periksa sidik jari komputer: {fingerprint}",
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Alamat publik",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Saran dari komputer ini: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Masukkan origin HTTPS tanpa path.",
+  "linkPublicIdentityTitle": "Identitas endpoint publik berubah",
+  "linkPublicIdentityMessage": "Alamat ini tidak lagi mengidentifikasi host Link yang dipasangkan. Ubah atau hapus alamat publik; sidik jari Link yang tersimpan tetap dipertahankan."
+
 }

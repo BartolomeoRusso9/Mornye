@@ -10434,5 +10434,25 @@
         "type": "String"
       }
     }
-  }
+  },
+"linkPairUsePin": "استخدم PIN",
+  "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
+  "linkPairWithoutPin": "الاقتران بدون PIN",
+  "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
+  "linkPairRequestPending": "وافق على هذا الطلب على الكمبيوتر لإكمال الاقتران.",
+  "@linkPairRequestPending": {"description": "Prompt shown while the computer approves pairing"},
+  "linkPairRequestDenied": "رفض الكمبيوتر طلب الاقتران.",
+  "@linkPairRequestDenied": {"description": "Shown when the computer denies pairing"},
+  "linkPairRequestExpired": "انتهت صلاحية طلب الاقتران. حاول مرة أخرى.",
+  "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
+  "linkPairFingerprint": "تحقق من بصمة الكمبيوتر: {fingerprint}",
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "العنوان العام",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "اقتراح من هذا الكمبيوتر: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "أدخل عنوان HTTPS بدون مسار.",
+  "linkPublicIdentityTitle": "تغيّرت هوية نقطة الاتصال العامة",
+  "linkPublicIdentityMessage": "لم يعد هذا العنوان يشير إلى مضيف Link المقترن. عدّل العنوان العام أو امسحه؛ ستبقى بصمة Link المحفوظة كما هي."
+
 }

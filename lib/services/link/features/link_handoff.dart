@@ -286,12 +286,12 @@ class LinkHandoff {
 
   final int Function() nowMs;
 
-  /// Optional device selected by a `connect.devices` host.
-  final String? target;
-
   /// Called after a successful handoff that pauses this phone. The Link phone
   /// session uses this to publish the paused state immediately.
   void Function()? onPlaybackMoved;
+
+  /// Optional device selected by a `connect.devices` host.
+  final String? target;
 
   /// The song [playOnDesktop] moved to the desktop, and when.
   ({TrackRef track, int sentMs})? _arriving;

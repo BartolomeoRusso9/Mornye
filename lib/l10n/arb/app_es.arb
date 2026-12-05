@@ -4152,5 +4152,25 @@
   "settingsSearchHint": "Buscar en los ajustes",
   "settingsSearchNoResults": "Ningún ajuste coincide con \"{query}\"",
   "nowPlayingPreviousTrack": "Pista anterior",
-  "nowPlayingNextTrack": "Pista siguiente"
+  "nowPlayingNextTrack": "Pista siguiente",
+"linkPairUsePin": "Usar PIN",
+  "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
+  "linkPairWithoutPin": "Vincular sin PIN",
+  "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
+  "linkPairRequestPending": "Aprueba esta solicitud en el ordenador para terminar la vinculación.",
+  "@linkPairRequestPending": {"description": "Prompt shown while the computer approves pairing"},
+  "linkPairRequestDenied": "El ordenador rechazó la solicitud de vinculación.",
+  "@linkPairRequestDenied": {"description": "Shown when the computer denies pairing"},
+  "linkPairRequestExpired": "La solicitud de vinculación caducó. Inténtalo de nuevo.",
+  "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
+  "linkPairFingerprint": "Comprueba la huella digital del ordenador: {fingerprint}",
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Dirección pública",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Sugerencia de este ordenador: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Introduce un origen HTTPS sin ruta.",
+  "linkPublicIdentityTitle": "Ha cambiado la identidad del punto de acceso público",
+  "linkPublicIdentityMessage": "Esta dirección ya no identifica al host Link vinculado. Edita o borra la dirección pública; se conserva la huella Link guardada."
+
 }

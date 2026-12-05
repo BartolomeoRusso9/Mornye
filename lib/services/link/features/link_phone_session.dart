@@ -288,6 +288,12 @@ class LinkPhoneSession {
         _log.w('Unknown desktop command ${command.action}');
         return;
     }
-    _schedule();
+    final last = _lastSent;
+    final snapshot = player.snapshot;
+    if (last == null ||
+        !identical(snapshot.queue, _sentQueue) ||
+        _differs(last, snapshot)) {
+      _schedule();
+    }
   }
 }

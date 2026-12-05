@@ -10434,5 +10434,25 @@
         "type": "String"
       }
     }
-  }
+  },
+"linkPairUsePin": "PIN kullan",
+  "@linkPairUsePin": {"description": "Label for pairing with the entered PIN"},
+  "linkPairWithoutPin": "PIN olmadan eşleştir",
+  "@linkPairWithoutPin": {"description": "Starts pairing without entering a PIN"},
+  "linkPairRequestPending": "Eşleştirmeyi tamamlamak için bu isteği bilgisayarda onaylayın.",
+  "@linkPairRequestPending": {"description": "Prompt shown while the computer approves pairing"},
+  "linkPairRequestDenied": "Bilgisayar eşleştirme isteğini reddetti.",
+  "@linkPairRequestDenied": {"description": "Shown when the computer denies pairing"},
+  "linkPairRequestExpired": "Eşleştirme isteğinin süresi doldu. Tekrar deneyin.",
+  "@linkPairRequestExpired": {"description": "Shown when a pairing request expires"},
+  "linkPairFingerprint": "Bilgisayarın parmak izini kontrol edin: {fingerprint}",
+  "@linkPairFingerprint": {"description": "The short certificate fingerprint to verify before approval-based pairing", "placeholders": {"fingerprint": {"type": "String"}}},
+"linkPublicUrlTitle": "Genel adres",
+  "linkPublicUrlHint": "https://music.example.net",
+  "linkPublicUrlSuggested": "Bu bilgisayarın önerisi: {url}",
+  "@linkPublicUrlSuggested": {"description": "Host-provided public URL suggestion", "placeholders": {"url": {"type": "String"}}},
+  "linkPublicUrlError": "Yol içermeyen bir HTTPS origin girin.",
+  "linkPublicIdentityTitle": "Genel uç noktanın kimliği değişti",
+  "linkPublicIdentityMessage": "Bu adres artık eşleştirilmiş Link ana bilgisayarını tanımlamıyor. Genel adresi düzenleyin veya temizleyin; kayıtlı Link parmak izi korundu."
+
 }

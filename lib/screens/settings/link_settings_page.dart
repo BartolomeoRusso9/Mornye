@@ -13,6 +13,7 @@ import 'package:mornye/services/link/desktop/link_desktop_host.dart';
 import 'package:mornye/services/link/features/link_phone_client.dart';
 import 'package:mornye/services/link/features/link_phone_options.dart';
 import 'package:mornye/services/link/link_client_api.dart';
+import 'package:mornye/services/link/link_protocol.dart';
 import 'package:mornye/services/link/sync/link_app_settings_sync.dart';
 import 'package:mornye/services/link/sync/link_profile_sync.dart';
 import 'package:mornye/services/link/sync/link_sound_sync_runner.dart';
@@ -124,6 +125,45 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
     final serverName = target.info.name.isNotEmpty
         ? target.info.name
         : name ?? host;
+    final requestPairing =
+        target.info.features?.contains(LinkHostFeatures.pairRequest) == true;
+    if (requestPairing) {
+      final method = await showAppDialog<LinkPairMethod>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => LinkPairMethodDialog(
+          serverName: serverName,
+          shortFingerprint: target.shortFingerprint,
+        ),
+      );
+      if (!mounted || method == null) return;
+      if (method == LinkPairMethod.request) {
+        final paired = await showAppDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => LinkPairRequestDialog(
+            serverName: serverName,
+            shortFingerprint: target.shortFingerprint,
+            onPair: (cancellation, onPending) async {
+              await _controller.pairWithoutPin(
+                target,
+                cancellation: cancellation,
+                typed: typed,
+                onPending: onPending,
+              );
+            },
+          ),
+        );
+        if (paired == true && mounted) {
+          _showMessage(
+            ref.read(linkPhoneOptionsProvider).showComputerSongs
+                ? context.l10n.linkPaired(serverName)
+                : context.l10n.linkPairedWithoutLibrary(serverName),
+          );
+        }
+        return;
+      }
+    }
     final paired = await showAppDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -190,6 +230,21 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
     if (mounted) _showMessage(context.l10n.linkForgotten(record.name));
   }
 
+  Future<void> _editPublicAddress(LinkServerRecord record) async {
+    final address = await showAppDialog<String>(
+      context: context,
+      builder: (_) => LinkPublicUrlDialog(
+        currentAddress: record.publicAddress,
+        suggestedAddress: record.suggestedPublicAddress,
+      ),
+    );
+    if (address == null || !mounted) return;
+    await _controller.setPublicAddress(
+      record.serverId,
+      address.isEmpty ? null : address,
+    );
+  }
+
   Future<void> _allowLocalNetwork() async {
     try {
       await _controller.requestLocalNetworkAccess();
@@ -200,8 +255,7 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
 
   String _status(LinkClientState state, LinkServerRecord record) {
     final l10n = context.l10n;
-    if (record.serverId != state.activeServerId) return l10n.linkStateInactive;
-    return switch (state.connection) {
+    return switch (state.connectionFor(record.serverId)) {
       LinkConnectionState.connected => l10n.linkStateConnected,
       LinkConnectionState.connecting => l10n.linkStateConnecting,
       LinkConnectionState.disconnected => l10n.linkStateDisconnected,
@@ -210,7 +264,6 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
 
   List<Widget> _notices(LinkClientState state) {
     final l10n = context.l10n;
-    final active = state.activeServer;
     final permissionDenied =
         state.discovery == LinkDiscoveryStatus.permissionDenied ||
         state.issue == LinkSessionIssue.localNetworkPermission;
@@ -235,61 +288,88 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
           title: l10n.linkWifiOffTitle,
           message: l10n.linkWifiOffMessage,
         ),
-      if (active != null &&
-          state.connection != LinkConnectionState.connected &&
-          (state.issue == LinkSessionIssue.certificate ||
-              state.certificateChanged(active)))
-        SettingsInfoCard(
-          tone: SettingsInfoTone.error,
-          icon: Icons.gpp_maybe_outlined,
-          title: l10n.linkErrorCertificateTitle,
-          message: l10n.linkIssueCertificate(active.name),
-          action: AppActionButton(
-            onPressed: _busy ? null : () => _pairAgain(active),
-            icon: const Icon(Icons.link),
-            label: Text(l10n.linkPairAgain),
-            tonal: true,
+      for (final record in state.servers)
+        if (record.publicAddressInvalid ||
+            state.issueFor(record.serverId) ==
+                LinkSessionIssue.identityMismatch)
+          SettingsInfoCard(
+            tone: SettingsInfoTone.error,
+            icon: Icons.gpp_maybe_outlined,
+            title: l10n.linkPublicIdentityTitle,
+            message: l10n.linkPublicIdentityMessage,
+            action: AppActionButton(
+              onPressed: _busy ? null : () => _editPublicAddress(record),
+              icon: const Icon(Icons.public),
+              label: Text(l10n.linkPublicUrlTitle),
+              tonal: true,
+            ),
+          )
+        else if (state.connectionFor(record.serverId) !=
+                LinkConnectionState.connected &&
+            (state.issueFor(record.serverId) == LinkSessionIssue.certificate ||
+                state.certificateChanged(record)))
+          SettingsInfoCard(
+            tone: SettingsInfoTone.error,
+            icon: Icons.gpp_maybe_outlined,
+            title: l10n.linkErrorCertificateTitle,
+            message: l10n.linkIssueCertificate(record.name),
+            action: AppActionButton(
+              onPressed: _busy ? null : () => _pairAgain(record),
+              icon: const Icon(Icons.link),
+              label: Text(l10n.linkPairAgain),
+              tonal: true,
+            ),
+          )
+        else if (state.connectionFor(record.serverId) !=
+                LinkConnectionState.connected &&
+            state.issueFor(record.serverId) == LinkSessionIssue.unauthorized)
+          SettingsInfoCard(
+            tone: SettingsInfoTone.error,
+            icon: Icons.link_off,
+            message: l10n.linkIssueUnauthorized(record.name),
+            action: AppActionButton(
+              onPressed: _busy ? null : () => _pairAgain(record),
+              icon: const Icon(Icons.link),
+              label: Text(l10n.linkPairAgain),
+              tonal: true,
+            ),
+          )
+        else if (state.connectionFor(record.serverId) !=
+                LinkConnectionState.connected &&
+            state.issueFor(record.serverId) == LinkSessionIssue.incompatible)
+          SettingsInfoCard(
+            tone: SettingsInfoTone.warning,
+            icon: Icons.system_update_outlined,
+            message: l10n.linkIssueIncompatible(record.name),
           ),
-        )
-      else if (active != null &&
-          state.connection != LinkConnectionState.connected &&
-          state.issue == LinkSessionIssue.unauthorized)
-        SettingsInfoCard(
-          tone: SettingsInfoTone.error,
-          icon: Icons.link_off,
-          message: l10n.linkIssueUnauthorized(active.name),
-          action: AppActionButton(
-            onPressed: _busy ? null : () => _pairAgain(active),
-            icon: const Icon(Icons.link),
-            label: Text(l10n.linkPairAgain),
-            tonal: true,
-          ),
-        )
-      else if (active != null &&
-          state.connection != LinkConnectionState.connected &&
-          state.issue == LinkSessionIssue.incompatible)
-        SettingsInfoCard(
-          tone: SettingsInfoTone.warning,
-          icon: Icons.system_update_outlined,
-          message: l10n.linkIssueIncompatible(active.name),
-        ),
     ];
   }
 
   Widget _pairedRow(LinkClientState state, LinkServerRecord record) {
     final l10n = context.l10n;
     final active = record.serverId == state.activeServerId;
+    final connection = state.connectionFor(record.serverId);
+    final issue = state.issueFor(record.serverId);
     final scheme = Theme.of(context).colorScheme;
     return SettingsItem(
       icon: record.isPhone ? Icons.phone_android : Icons.computer,
       showIconInMornye: true,
-      iconColor: active && state.connection == LinkConnectionState.connected
+      iconColor: issue != null
+          ? scheme.error
+          : connection == LinkConnectionState.connected
           ? scheme.primary
           : null,
       title: record.name,
-      titleTrailing: active && state.servers.length > 1
+      titleTrailing: active
           ? Text(
               l10n.linkActive,
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: scheme.primary),
+            )
+          : connection == LinkConnectionState.connected
+          ? Text(
+              l10n.linkStateInactive,
               style: Theme.of(
                 context,
               ).textTheme.labelMedium?.copyWith(color: scheme.primary),
@@ -299,15 +379,26 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
       onTap: _busy
           ? null
           : active
-          ? (state.connection == LinkConnectionState.disconnected
-                ? _controller.retry
+          ? (connection == LinkConnectionState.disconnected
+                ? () => _controller.retryServer(record.serverId)
                 : null)
           : () => _controller.setActive(record.serverId),
-      trailing: LinkRowAction(
-        tooltip: l10n.linkForget,
-        icon: Icons.link_off,
-        cupertinoIcon: CupertinoIcons.minus_circle,
-        onPressed: _busy ? null : () => _forget(record),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LinkRowAction(
+            tooltip: l10n.linkPublicUrlTitle,
+            icon: Icons.public,
+            cupertinoIcon: CupertinoIcons.globe,
+            onPressed: _busy ? null : () => _editPublicAddress(record),
+          ),
+          LinkRowAction(
+            tooltip: l10n.linkForget,
+            icon: Icons.link_off,
+            cupertinoIcon: CupertinoIcons.minus_circle,
+            onPressed: _busy ? null : () => _forget(record),
+          ),
+        ],
       ),
     );
   }
