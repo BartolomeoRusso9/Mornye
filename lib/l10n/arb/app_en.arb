@@ -10642,6 +10642,23 @@
       }
     }
   },
+  "linkDownloadDestinationTitle": "Download to",
+  "@linkDownloadDestinationTitle": {
+    "description": "Mornye Link: title of the sheet that asks where Download all goes, this device or the paired host that runs downloads"
+  },
+  "linkDownloadDestinationThisDevice": "This device",
+  "@linkDownloadDestinationThisDevice": {
+    "description": "Mornye Link: option of the download destination sheet that downloads on the phone itself"
+  },
+  "linkDownloadDiscographyOnHost": "Download discography on {name}",
+  "@linkDownloadDiscographyOnHost": {
+    "description": "Mornye Link: queues an artist's whole discography on the paired host that runs downloads",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "linkOpenOnDesktop": "Open on {name}",
   "@linkOpenOnDesktop": {
     "description": "Mornye Link: opens a shared link in the paired desktop app",

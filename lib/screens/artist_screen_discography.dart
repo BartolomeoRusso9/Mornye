@@ -19,6 +19,7 @@ extension _ArtistScreenDiscography on _ArtistScreenState {
     );
     final singleTracks = singles.fold<int>(0, (sum, a) => sum + a.totalTracks);
     final pageContext = context;
+    final downloadHost = readLinkDownloadHost(ref);
     // A computer's panel takes the window's theme and the shared title.
     final desktopPanel = context.isMornye && isDesktopPlatform;
 
@@ -66,6 +67,22 @@ extension _ArtistScreenDiscography on _ArtistScreenState {
                   onTap: () {
                     Navigator.pop(context);
                     _downloadAlbums(pageContext, albums);
+                  },
+                ),
+              if (downloadHost != null && albums.isNotEmpty)
+                _DiscographyOptionTile(
+                  key: const ValueKey('link-download-discography-to-host'),
+                  icon: Icons.dns_outlined,
+                  title: context.l10n.linkDownloadDiscographyOnHost(
+                    linkDesktopName(downloadHost),
+                  ),
+                  subtitle: context.l10n.discographyDownloadAllSubtitle(
+                    totalTracks,
+                    albums.length,
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _downloadDiscographyToHost(pageContext, albums);
                   },
                 ),
               if (albumsOnly.isNotEmpty)
@@ -165,6 +182,26 @@ extension _ArtistScreenDiscography on _ArtistScreenState {
     }
   }
 
+  /// Queues the whole discography on the host that runs downloads: by the
+  /// artist's catalog page when the id names one, else as the songs of
+  /// [albums], fetched here.
+  Future<void> _downloadDiscographyToHost(
+    BuildContext context,
+    List<ArtistAlbum> albums,
+  ) async {
+    final url = serviceArtistUrlFor(widget.artistId);
+    if (url != null) {
+      await linkDownloadUrlToHost(context, ref, url);
+      return;
+    }
+    await _fetchAndQueueAlbums(
+      albums,
+      _recommendedDownloadService() ?? '',
+      null,
+      toHost: true,
+    );
+  }
+
   Future<void> _downloadSelectedAlbums(
     BuildContext context,
     List<ArtistAlbum> albums,
@@ -178,6 +215,7 @@ extension _ArtistScreenDiscography on _ArtistScreenState {
     String service,
     String? qualityOverride, {
     bool addToPlaylist = false,
+    bool toHost = false,
   }) async {
     if (!mounted || _isFetchingDiscography) return;
 
@@ -267,6 +305,24 @@ extension _ArtistScreenDiscography on _ArtistScreenState {
         );
       }
       await showAddTracksToPlaylistSheet(context, ref, allTracks);
+      return;
+    }
+
+    if (toHost) {
+      // The host skips what it already has; its own history decides.
+      if (failedCount > 0 && mounted) {
+        showAppSnackBar(
+          context,
+          content: Text(context.l10n.discographyFailedToFetch),
+        );
+      }
+      if (!mounted) return;
+      await linkDownloadTracksToHost(
+        context,
+        ref,
+        allTracks,
+        service: service.isEmpty ? null : service,
+      );
       return;
     }
 
@@ -422,6 +478,7 @@ class _DiscographyOptionTile extends StatelessWidget {
   final bool showDivider;
 
   const _DiscographyOptionTile({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
