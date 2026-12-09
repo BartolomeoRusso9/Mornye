@@ -11,6 +11,12 @@ first: the dialog stops at 2000 characters in versions before 5.4.5 and at
 Versions 4.9.7 to 5.4.0 have their notes on the
 [releases page](https://github.com/mornyeapp/Mornye/releases).
 
+## [Unreleased]
+
+### Added
+
+- **Download on your server**: A Mornye server at home, such as Mornye for Python on a NAS, can now do the downloading for you. Pair it over Mornye Link and choose *Download on* followed by its name in a song's menu, in an album's or playlist's *Download all*, with several songs selected or on an artist's page. Downloads now has a *This device | Server* switch: under *Server*, each album or playlist is one job with its progress ("7 of 12") and the song downloading, and you can pause, resume, cancel or retry it. When a job is done, the songs appear in the server's library and Mornye can tell you with a notification. With several computers paired, pick the one that downloads under *Settings > Mornye on other devices > Server for downloads*; it stays the same whichever device plays. An older server still takes downloads, as a plain list of songs. See [Downloads on a server](docs/server_downloads.md). Thanks @BartolomeoRusso9.
+
 ## [5.5.1] - 2026-12-06
 
 ### Added
