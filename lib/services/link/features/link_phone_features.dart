@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:mornye/l10n/app_localizations.dart';
+import 'package:mornye/models/settings.dart';
 import 'package:mornye/l10n/supported_locales.dart';
 import 'package:mornye/providers/deleted_library_files.dart';
 import 'package:mornye/providers/download_history_provider.dart';
@@ -137,14 +138,28 @@ Future<bool> linkHistoryFileExists(String id) async {
 final linkOfflineSaverProvider = Provider<LinkOfflineSaver?>((ref) {
   final client = ref.watch(linkPhoneClientProvider);
   if (client == null) return null;
-  final connectionId = client.server.connectionId;
   // Captured rather than read through `ref` later: a run outlives a rebuild
   // of this provider.
-  final history = ref.watch(downloadHistoryProvider.notifier);
+  return linkOfflineSaverFor(
+    client.server,
+    settings: ref.watch(settingsProvider),
+    history: ref.watch(downloadHistoryProvider.notifier),
+  );
+});
+
+/// Saves the songs of the paired host [server] to this phone with the
+/// folder [settings] of now, as [linkOfflineSaverProvider] does for the
+/// host that plays.
+LinkOfflineSaver linkOfflineSaverFor(
+  LinkServerRecord server, {
+  required AppSettings settings,
+  required DownloadHistoryNotifier history,
+}) {
+  final connectionId = server.connectionId;
   return LinkOfflineSaver(
-    serverId: client.server.serverId,
+    serverId: server.serverId,
     openTransport: () => LinkSubsonicTransport(connectionId: connectionId),
-    destination: LinkDownloadFolderDestination(ref.watch(settingsProvider)),
+    destination: LinkDownloadFolderDestination(settings),
     record: history.saveOfflineCopy,
     existsOrigin: (origin) async {
       final row = await HistoryDatabase.instance.findOfflineCopy(origin);
@@ -153,7 +168,7 @@ final linkOfflineSaverProvider = Provider<LinkOfflineSaver?>((ref) {
     temporaryDirectory: getTemporaryDirectory,
     exists: linkHistoryFileExists,
   );
-});
+}
 
 /// Brings the connected host's tags to the copies saved from it, or null
 /// when no host is connected.
