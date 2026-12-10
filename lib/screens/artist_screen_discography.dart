@@ -163,6 +163,9 @@ extension _ArtistScreenDiscography on _ArtistScreenState {
         onSelect: (quality, service) {
           _fetchAndQueueAlbums(albums, service, quality);
         },
+        onSelectOnHost: (quality, service) {
+          _fetchAndQueueAlbums(albums, service, quality, toHost: true);
+        },
       );
     } else {
       // With no service chosen in Settings the first one installed takes
@@ -322,6 +325,7 @@ extension _ArtistScreenDiscography on _ArtistScreenState {
         ref,
         allTracks,
         service: service.isEmpty ? null : service,
+        quality: qualityOverride,
       );
       return;
     }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,9 @@ import 'package:mornye/widgets/app_icon.dart';
 import 'package:mornye/widgets/desktop/desktop_page_controls.dart';
 import 'package:mornye/widgets/desktop/desktop_plain_row.dart';
 import 'package:mornye/widgets/desktop/desktop_sheet_controls.dart';
+import 'package:mornye/widgets/link/link_actions.dart' show linkDesktopName;
+import 'package:mornye/widgets/link/link_download_to_host.dart'
+    show watchLinkDownloadHost;
 import 'package:mornye/widgets/mornye_chrome.dart';
 import 'package:mornye/widgets/mornye_squircle_border.dart';
 import 'package:mornye/widgets/settings_group.dart';
@@ -25,6 +29,10 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
   final String? artistName;
   final String? coverUrl;
   final void Function(String quality, String service) onSelect;
+
+  /// Downloads on the paired host that runs downloads instead of this
+  /// device. With it and such a host, the picker asks where to download.
+  final void Function(String quality, String service)? onSelectOnHost;
   final String? recommendedService;
 
   const DownloadServicePicker({
@@ -33,6 +41,7 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
     this.artistName,
     this.coverUrl,
     required this.onSelect,
+    this.onSelectOnHost,
     this.recommendedService,
   });
 
@@ -47,6 +56,7 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
     String? coverUrl,
     String? recommendedService,
     required void Function(String quality, String service) onSelect,
+    void Function(String quality, String service)? onSelectOnHost,
   }) {
     final mornye = context.isMornye;
 
@@ -69,6 +79,7 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
           artistName: artistName,
           coverUrl: coverUrl,
           onSelect: onSelect,
+          onSelectOnHost: onSelectOnHost,
           recommendedService: recommendedService,
         );
         if (!context.isMornye) return picker;
@@ -92,6 +103,77 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
 
 class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
   late String _selectedService;
+
+  /// The host was chosen over this device.
+  bool _onHost = false;
+
+  /// The name of the host this picker can download on, or null.
+  String? _hostName() {
+    if (widget.onSelectOnHost == null) return null;
+    final host = watchLinkDownloadHost(ref);
+    return host == null ? null : linkDesktopName(host);
+  }
+
+  /// Closes the picker and downloads [quality] from [service] where chosen.
+  void _choose(BuildContext context, String quality, String service) {
+    final onHost = _onHost ? widget.onSelectOnHost : null;
+    Navigator.pop(context);
+    (onHost ?? widget.onSelect)(quality, service);
+  }
+
+  /// This device or the host, and what the host does with the choice.
+  Widget _destination(BuildContext context, String hostName) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final labels = [l10n.linkDownloadDestinationThisDevice, hostName];
+    void choose(bool onHost) {
+      if (_onHost != onHost) setState(() => _onHost = onHost);
+    }
+
+    return Semantics(
+      key: const ValueKey('download-picker-destination'),
+      label: l10n.linkDownloadDestinationTitle,
+      container: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (context.isMornye)
+            MornyeSegmentedControl(
+              labels: labels,
+              selectedIndex: _onHost ? 1 : 0,
+              onChanged: (index) => choose(index == 1),
+            )
+          else
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              expandedInsets: EdgeInsets.zero,
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  label: Text(labels[0]),
+                  icon: const Icon(Icons.smartphone),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text(labels[1]),
+                  icon: const Icon(Icons.dns_outlined),
+                ),
+              ],
+              selected: {_onHost},
+              onSelectionChanged: (value) => choose(value.first),
+            ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.linkDownloadPickerHostNote,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   List<Extension> _downloadExtensions() {
     final extensionState = ref.read(extensionProvider);
@@ -162,10 +244,19 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
     final downloadExtensions = extensions
         .where((ext) => ext.enabled && ext.hasDownloadProvider)
         .toList(growable: false);
+    final hostName = _hostName();
+    // A host chosen with no extension here still downloads with its own.
+    final onHost = _onHost && hostName != null;
     final hasProviders = downloadExtensions.isNotEmpty;
+    final canDownload = hasProviders || onHost;
     final qualityOptions = _getQualityOptions(downloadExtensions);
     if (context.isMornye && isDesktopPlatform) {
-      return _buildDesktop(context, downloadExtensions, qualityOptions);
+      return _buildDesktop(
+        context,
+        downloadExtensions,
+        qualityOptions,
+        hostName,
+      );
     }
     final qualityRows = [
       for (final quality in qualityOptions)
@@ -174,25 +265,20 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
             title: display.label,
             subtitle: display.description,
             icon: display.icon,
-            onTap: () {
-              Navigator.pop(context);
-              widget.onSelect(quality.id, _selectedService);
-            },
+            onTap: () => _choose(context, quality.id, _selectedService),
           ),
       // A provider without quality choices downloads at the saved quality,
       // as it does when the app does not ask.
-      if (qualityOptions.isEmpty && hasProviders)
+      if (qualityOptions.isEmpty && canDownload)
         _QualityOption(
           title: context.l10n.dialogDownload,
           subtitle: context.l10n.downloadNoQualityChoices,
           icon: Icons.download,
-          onTap: () {
-            Navigator.pop(context);
-            widget.onSelect(
-              ref.read(settingsProvider).audioQuality,
-              _selectedService,
-            );
-          },
+          onTap: () => _choose(
+            context,
+            ref.read(settingsProvider).audioQuality,
+            _selectedService,
+          ),
         ),
     ];
 
@@ -215,6 +301,22 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
                   height: 1,
                   color: colorScheme.outlineVariant.withValues(alpha: 0.5),
                 ),
+            ],
+
+            if (hostName != null) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                child: Text(
+                  context.l10n.linkDownloadDestinationTitle,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _destination(context, hostName),
+              ),
             ],
 
             Padding(
@@ -253,7 +355,7 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
                       secondaryText: context.l10n.storeAddRepoDescription,
                     ),
             ),
-            if (hasProviders) ...[
+            if (canDownload) ...[
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   24,
@@ -307,8 +409,10 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
     BuildContext context,
     List<Extension> downloadExtensions,
     List<QualityOption> qualityOptions,
+    String? hostName,
   ) {
     final l10n = context.l10n;
+    final onHost = _onHost && hostName != null;
     final colorScheme = Theme.of(context).colorScheme;
     final trackName = widget.trackName;
     final download = AppIcon.adaptive(
@@ -326,7 +430,7 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
             display.label,
             display.description,
           ),
-      if (qualityOptions.isEmpty && downloadExtensions.isNotEmpty)
+      if (qualityOptions.isEmpty && (downloadExtensions.isNotEmpty || onHost))
         (
           null,
           CupertinoIcons.arrow_down_circle,
@@ -343,13 +447,11 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
           subtitle: subtitle,
           trailing: download,
           rule: i < choices.length - 1,
-          onTap: () {
-            Navigator.pop(context);
-            widget.onSelect(
-              id ?? ref.read(settingsProvider).audioQuality,
-              _selectedService,
-            );
-          },
+          onTap: () => _choose(
+            context,
+            id ?? ref.read(settingsProvider).audioQuality,
+            _selectedService,
+          ),
         ),
     ];
     return SingleChildScrollView(
@@ -372,6 +474,11 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
             ),
             const SizedBox(height: 12),
             const DesktopHairline(),
+          ],
+          if (hostName != null) ...[
+            DesktopSheetHeading(l10n.linkDownloadDestinationTitle),
+            _destination(context, hostName),
+            const SizedBox(height: 6),
           ],
           DesktopSheetHeading(l10n.downloadFrom),
           if (downloadExtensions.isEmpty)
