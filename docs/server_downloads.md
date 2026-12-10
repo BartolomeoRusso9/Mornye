@@ -77,106 +77,131 @@ Away from home, the phone reaches the server through its public address once
 one is set under the paired server (**Public address**). See the Mornye for
 Python guide for the port forwarding it needs.
 
+
 ## 3. Pick the server for downloads
 
 With one paired computer that can download, it runs every download and there
 is nothing to choose.
 
-With several (a NAS and a Mac, for example), Mornye picks one this way:
+With several (a NAS and a Mac, for example), open **Settings → Mornye on
+other devices → Server for downloads**. The row shows only when at least two
+paired computers can download. Its sheet lists **Automatic** and each of
+those computers:
 
-1. the one chosen under **Settings → Mornye on other devices → Server for
-   downloads**, while it is still paired;
-2. else the computer that is playing, if it can download;
-3. else the first paired computer that can download.
+- choose the NAS, and downloads stay on it whatever device plays. Moving the
+  music to the Mac in **Devices** does not move the downloads;
+- **Automatic** (shown as *Automatic (NAS)* with the computer it picks) uses
+  the computer that plays when it can download, else the first paired one
+  that can.
 
-Choose the NAS there once and downloads stay on it, whatever device plays.
-Moving the music to another computer in **Devices** does not move the
-downloads. **Server for downloads** shows only when at least two paired
-computers can download.
+A chosen computer that is no longer paired, or no longer downloads, falls
+back to Automatic. Phones are never used for downloads.
 
 ## 4. Follow the queue: This device | Server
 
-The Downloads queue gets a **This device | Server** switch when a server for
-downloads is paired. **This device** is the phone's own queue, as before.
-**Server** shows the server's:
+The **Downloads** page (in Library) gets a **This device | Server** switch
+when a paired computer can download. **This device** is the phone's own
+queue, as before. **Server** shows the server's:
 
-- **The server** at the top: its name and whether it is connected,
-  reconnecting or offline. With several servers, tap it to switch; with none
-  paired, it leads to pairing.
+- **The server** at the top: its name and a dot with *Connected*,
+  *Reconnecting* or *Offline*. With more than one server that can download,
+  **Change server** picks another (the same choice as *Server for
+  downloads*). With none, *No download server* and **Pair a server**.
 - **Jobs**: each album, playlist or set of songs sent from the phone is one
-  job, with its cover, title, progress such as "7 of 12", the song
-  downloading and a progress bar. A failed job shows why.
-- **Pause, Resume, Cancel, Retry** from a job's menu or by swiping it.
-  Pausing lets the songs already downloading finish and starts no more;
-  Retry runs a failed or cancelled job again and skips the songs already on
-  the server. Tap a job to see its songs and how each one ended: downloaded,
-  already there, or not found.
+  job, with its cover, title, progress such as "7 of 12 tracks", how many
+  were not found, the song downloading ("Now: …"), a progress bar and, for a
+  failed job, why.
+- **Pause, Resume, Cancel, Retry** buttons, only those the job's state
+  allows, while the server is connected. Pausing lets the songs already
+  downloading finish and starts no more; Cancel stops the job; Retry runs a
+  failed or cancelled job again and skips the songs already on the server.
+- **Tap a job** to see its songs and how each one ended: *Done*, *Already
+  there*, *Failed*, *Waiting* or *Downloading*. Songs your Library already
+  has carry the **In Library** badge.
 - **Remove completed** hides finished jobs in the app on this phone. They
-  stay in the server's own history.
-- **Paste link**: send an album, playlist, artist or song link for the server
-  to download.
-- **Search to download**: opens Mornye's search; the album and playlist pages
-  it leads to offer the download on the server.
-- Songs the library already has are marked **In library**, in a job and in
-  search.
+  stay in the server's own history, and a hidden job shows again if it runs
+  again (retried from another device, for example).
+- **Paste link**: send an album, playlist or song link for the server to
+  download (*Download on NAS*).
+- **Search to download**: opens Mornye's own search. The album and playlist
+  pages it leads to offer the download on the server (see below). Nothing is
+  searched on the server.
 
 The **Devices** sheet still shows the latest downloads of the server, with
 **Show all** leading here.
 
 ## 5. Download on the server from anywhere
 
-Wherever Mornye offers a download, the server for downloads is offered too,
-by name, as **Download on NAS** (with the server's own name):
+While the server for downloads is paired, Mornye offers it by name, as
+**Download on NAS**:
 
-- in a song's menu;
-- in the header of an album or playlist: **Download all** asks for *This
-  device* or the server;
-- with several songs selected in an album, a playlist or search: the
-  selection bar sends only the chosen songs;
-- on an artist's page: **Download discography on** the server;
+- in a song's menu, on a phone and in a computer's context menu;
+- in the header of an album or playlist: a tap on **Download all** works as
+  before, on this device. Hold it (right-click on a computer) for **Download
+  to**: *This device* or the server;
+- with songs selected in an album, a playlist or the Library (also in
+  Library search and folders): the selection bar sends only the chosen
+  songs. The Search tab has no selection;
+- on an artist's page, in the discography sheet: **Download discography on
+  NAS**. With an artist from a service (Spotify, Deezer, Tidal, Qobuz) the
+  server gets the artist's link; otherwise the phone sends the songs of the
+  artist's albums;
 - when a link is shared to Mornye from another app.
 
 The phone sends the songs' details (title, artists, album, ISRC and so on),
 not files: the server looks them up and downloads them with its own
-extensions and quality settings.
+extensions and quality settings. More than 500 songs go in several requests
+of 500. A message such as "Queued 12 tracks on NAS" confirms it; **View**
+opens the Devices sheet.
 
 ## 6. When a job finishes
 
-- The server scans the new files and the phone's view of the server's
-  library refreshes, so the songs can be played over Link right away.
-- The phone can show a notification such as "12 songs downloaded on NAS".
-- **Save offline** in a finished job copies its songs to the phone. When the
-  server offers it, the phone downloads each file straight from the server
-  that holds the library, instead of through the computer it is paired with,
-  and falls back to the usual way if that fails. (Needs
-  [mornyeapp/Mornye#1093](https://github.com/mornyeapp/Mornye/pull/1093)
-  and, on the server, *Serve this library to phones*.)
+- **Library**: the server scans the new files and tells the phone, which
+  refreshes its view of the server's library, so the songs play over Link
+  right away. If the server says nothing within 45 seconds, the phone rescans
+  that server's library itself.
+- **Alert**: "12 songs downloaded on NAS", "Download on NAS finished: 7
+  downloaded, 5 not found" or "Download failed on NAS", with the job's name.
+  It is a message at the bottom of the screen while Mornye is open, and a
+  notification otherwise. A job that brought nothing new (every song was
+  already there, or it was cancelled first) says nothing. Pairing a server
+  does not replay the jobs it finished before. Turn the alerts off with
+  **Settings → Mornye on other devices → Server download alerts**.
+- **Save to the phone**: the new songs are in the server's library on the
+  phone, so **Save to this phone** copies them as for any other Link song.
+  When the server offers it, the phone downloads each file straight from the
+  server that holds the library, and falls back to the usual way if that
+  fails. A *Save offline* button on the job itself is prepared but not shown
+  yet.
 
 ## Limits
 
-- One request sends at most 500 songs; the server refuses a larger one. Send
-  bigger selections in parts.
+- The server takes at most 500 songs per request; the app splits larger
+  selections for you.
 - The phone lists the 100 most recent jobs.
 - A server without the job queue (an older Mornye for Python, or the Mornye
-  desktop app) still takes downloads, but shows them as a flat list of songs
-  marked Waiting, Downloading, Done or Failed, without pause, resume, cancel
-  or retry. Update the server to get them. Every part of this page checks
-  what the server announces, so nothing breaks with an older one.
+  desktop app) still takes downloads. The Server section then groups its
+  flat list by request, without Pause, Resume, Cancel or Retry, and says
+  "Update Mornye on NAS to pause, resume and retry downloads." It sends no
+  alerts when jobs finish. Every part of this page checks what the server
+  announces, so nothing breaks with an older one.
 - A phone paired as a host keeps no download queue for other phones.
+- While the phone follows a server's jobs, the Devices sheet's short list for
+  that server may stop updating; **Show all** has the live queue.
 
 ## Troubleshooting
 
 | What you see | What to check |
 | --- | --- |
-| No **Server** switch in Downloads | No paired computer announces downloads. The server must run `--web` with `MORNYE_LINK=1`; check **Settings → Mornye on other devices**. |
+| No **This device \| Server** switch in Downloads | No paired computer announces downloads. The server must run `--web` with `MORNYE_LINK=1`; check **Settings → Mornye on other devices**. |
 | The server is not found when pairing | Docker's bridge network does not pass discovery. Enter the LAN address and port 47710, or use `network_mode: host` on Linux. |
-| Downloads go to the wrong computer | Choose it under **Server for downloads**. |
-| Jobs show no progress and no buttons | The server is older than the job queue. Update Mornye for Python. |
+| Downloads go to the wrong computer | Choose it under **Server for downloads**, or with **Change server** in the Server section. |
+| No *Download on* in a menu | No paired computer can download, or the paired device is a phone. |
+| Jobs have no buttons and a note to update | The server is older than the job queue. Update Mornye for Python. |
+| The buttons do nothing | The server is offline or reconnecting; they work again once it is connected. |
 | Every job fails at once | The server has no extension registry (`MORNYE_REGISTRIES`) or no provider for those songs. Its web page shows the error. |
-| "Too many tracks in one request" | More than 500 songs were sent at once. Send them in parts. |
-| Pause or Retry says the job is not found | The job belongs to another account on a multi-user server, or it is gone from the server. |
 | Finished songs do not appear in the library | The download folder must be inside the scanned folders (`MORNYE_DOWNLOAD_DIR` always is). Scans run at most every 30 seconds. |
-| The server shows *offline* | The phone cannot reach it: check the network, or set a public address for use away from home. |
+| No alert when a job finishes | Check **Server download alerts** and the system's notification permission for Mornye. Older servers send no alerts. |
 
 See also: [Network storage](../NETWORK_STORAGE.md) for playing and
 downloading to SMB and WebDAV folders directly from the phone.
