@@ -1209,7 +1209,7 @@
   "@setupLanguageSystemDefault": {
     "description": "Option to use the system language"
   },
-  "dialogCancel": "Cancella",
+  "dialogCancel": "Annulla",
   "@dialogCancel": {
     "description": "Dialog button - cancel action"
   },
@@ -1589,7 +1589,7 @@
   "@actionResume": {
     "description": "Action button - resume download"
   },
-  "actionCancel": "Cancella",
+  "actionCancel": "Annulla",
   "@actionCancel": {
     "description": "Action button - cancel operation"
   },
@@ -3296,7 +3296,7 @@
       }
     }
   },
-  "libraryInLibrary": "In Library",
+  "libraryInLibrary": "In libreria",
   "@libraryInLibrary": {
     "description": "Badge shown on tracks that exist in local library"
   },
@@ -7405,7 +7405,7 @@
   "@linkDevicesTitle": {
     "description": "Mornye Link: title and button tooltip of the phone sheet that controls the paired desktop app"
   },
-  "linkConnectionConnected": "Connected",
+  "linkConnectionConnected": "Connesso",
   "@linkConnectionConnected": {
     "description": "Mornye Link: the phone is connected to the paired desktop"
   },
@@ -7504,7 +7504,7 @@
       }
     }
   },
-  "linkDownloadOnDesktop": "Download on {name}",
+  "linkDownloadOnDesktop": "Scarica su {name}",
   "@linkDownloadOnDesktop": {
     "description": "Mornye Link: queues a track, album or link for download in the paired desktop app",
     "placeholders": {
@@ -7637,7 +7637,7 @@
       }
     }
   },
-  "linkTransferPhoneView": "View",
+  "linkTransferPhoneView": "Visualizza",
   "@linkTransferPhoneView": {
     "description": "Mornye Link: snackbar action that opens the list of song transfers"
   },
@@ -9274,7 +9274,7 @@
   "@linkDesktopNoDevices": {
     "description": "Shown in the paired phones list when it is empty"
   },
-  "linkDesktopDeviceConnected": "Connected",
+  "linkDesktopDeviceConnected": "Connesso",
   "@linkDesktopDeviceConnected": {
     "description": "Status of a paired phone that is connected now"
   },
@@ -9529,7 +9529,7 @@
       }
     }
   },
-  "linkTransferDesktopView": "View",
+  "linkTransferDesktopView": "Visualizza",
   "@linkTransferDesktopView": {
     "description": "Mornye Link desktop: snackbar action that opens the list of song transfers"
   },
@@ -9645,7 +9645,7 @@
   "@linkContinue": {
     "description": "Dialog action that continues to the PIN step after typing an address"
   },
-  "linkStateConnected": "Connected",
+  "linkStateConnected": "Connesso",
   "@linkStateConnected": {
     "description": "Status of the paired computer that is connected"
   },
@@ -10477,5 +10477,6 @@
   "serverDownloadsOldHost": "Aggiorna Mornye su {name} per mettere in pausa, riprendere e riprovare i download.",
   "serverDownloadsTrackSkipped": "Già presente",
   "serverDownloadsNoTracks": "Nessun brano da mostrare",
-  "serverDownloadsShowAll": "Mostra tutti"
+  "serverDownloadsShowAll": "Mostra tutti",
+  "offlineSave": "Salva offline"
 }
