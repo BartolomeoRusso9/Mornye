@@ -12,6 +12,7 @@ import 'package:mornye/services/link/client/link_client_discovery.dart';
 import 'package:mornye/services/link/client/link_client_pairing.dart';
 import 'package:mornye/services/link/client/link_client_session.dart';
 import 'package:mornye/services/link/desktop/link_desktop_host.dart';
+import 'package:mornye/services/link/features/link_download_completion.dart';
 import 'package:mornye/services/link/features/link_download_host.dart';
 import 'package:mornye/services/link/features/link_phone_client.dart';
 import 'package:mornye/services/link/features/link_phone_options.dart';
@@ -476,6 +477,13 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
       settingsProvider.select((s) => s.linkHideDisconnectedSongs),
     );
     final soundSync = ref.watch(linkSoundSyncOptionProvider);
+    // Only hosts that list whole jobs say when one finishes.
+    final serverDownloads = state.servers.any(
+      (server) =>
+          linkHostsDownloads(server) &&
+          (server.features?.contains(LinkHostFeatures.downloadsJobs) ?? false),
+    );
+    final downloadNotices = ref.watch(linkDownloadNoticesOptionProvider);
     final profileSync = ref.watch(linkProfileSyncOptionProvider);
     final settingsSync = ref.watch(linkAppSettingsSyncOptionProvider);
     // A shared phone finds itself on the network; leave it out.
@@ -603,6 +611,16 @@ class _LinkSettingsPageState extends ConsumerState<LinkSettingsPage> {
                               .setEnabled
                         : null,
                   ),
+                  if (serverDownloads)
+                    SettingsSwitchItem(
+                      icon: Icons.download_done_outlined,
+                      title: l10n.linkServerDownloadNoticesTitle,
+                      subtitle: l10n.linkServerDownloadNoticesSubtitle,
+                      value: downloadNotices,
+                      onChanged: ref
+                          .read(linkDownloadNoticesOptionProvider.notifier)
+                          .setEnabled,
+                    ),
                   SettingsSwitchItem(
                     icon: Icons.devices_outlined,
                     title: l10n.linkFollowDesktopTitle,

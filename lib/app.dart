@@ -13,6 +13,7 @@ import 'package:mornye/services/app_orientation.dart';
 import 'package:mornye/services/app_status_bar.dart';
 import 'package:mornye/services/link/client/link_client_controller.dart';
 import 'package:mornye/services/link/desktop/link_desktop_host.dart';
+import 'package:mornye/services/link/features/link_download_completion.dart';
 import 'package:mornye/services/link/features/link_phone_features.dart';
 import 'package:mornye/services/link/link_client_api.dart';
 import 'package:mornye/services/link/link_source_presence.dart';
@@ -327,6 +328,8 @@ class MornyeApp extends ConsumerWidget {
       );
       ref.listen(linkPhoneFeaturesProvider, (_, _) {});
       ref.listen(linkTransferOfferNoticesProvider, (_, _) {});
+      // Library and a notice when a download on the server finishes.
+      ref.listen(linkDownloadCompletionProvider, (_, _) {});
       // Hides a computer's songs while it is not connected.
       ref.listen(linkSourcePresenceProvider, (_, _) {});
       // Shares this phone with other phones when the owner turned it on.
