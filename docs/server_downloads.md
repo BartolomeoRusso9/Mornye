@@ -127,8 +127,8 @@ queue, as before. **Server** shows the server's:
   pages it leads to offer the download on the server (see below). Nothing is
   searched on the server.
 
-The **Devices** sheet still shows the latest downloads of the server, with
-**Show all** leading here.
+The **Devices** sheet still shows the server's latest downloads, one row
+per job on a server with the job queue, and **Show all** leads here.
 
 ## 5. Download on the server from anywhere
 
@@ -152,7 +152,7 @@ The phone sends the songs' details (title, artists, album, ISRC and so on),
 not files: the server looks them up and downloads them with its own
 extensions and quality settings. More than 500 songs go in several requests
 of 500. A message such as "Queued 12 tracks on NAS" confirms it; **View**
-opens the Devices sheet.
+opens the Server section of Downloads.
 
 ## 6. When a job finishes
 
@@ -167,12 +167,14 @@ opens the Devices sheet.
   already there, or it was cancelled first) says nothing. Pairing a server
   does not replay the jobs it finished before. Turn the alerts off with
   **Settings → Mornye on other devices → Server download alerts**.
-- **Save to the phone**: the new songs are in the server's library on the
-  phone, so **Save to this phone** copies them as for any other Link song.
+- **Save offline**: open a finished job in the Server section and tap
+  **Save offline** (shown when the job downloaded songs). It copies the job's
+  downloaded songs to the phone as one transfer on the Transfers page,
+  leaving out the ones not found, and says how it went. Single songs can
+  still be copied with **Save to this phone**, as for any other Link song.
   When the server offers it, the phone downloads each file straight from the
   server that holds the library, and falls back to the usual way if that
-  fails. A *Save offline* button on the job itself is prepared but not shown
-  yet.
+  fails.
 
 ## Limits
 
@@ -186,8 +188,9 @@ opens the Devices sheet.
   alerts when jobs finish. Every part of this page checks what the server
   announces, so nothing breaks with an older one.
 - A phone paired as a host keeps no download queue for other phones.
-- While the phone follows a server's jobs, the Devices sheet's short list for
-  that server may stop updating; **Show all** has the live queue.
+- **Save offline** finds a job's songs in the server's list of its 200 most
+  recent downloaded songs, so on an old, large job it may save only part of
+  them.
 
 ## Troubleshooting
 
