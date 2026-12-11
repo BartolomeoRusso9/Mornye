@@ -260,15 +260,9 @@ extension _HomeTabCsvImport on _HomeTabState {
               }
             },
             // The host skips what it already has, by its own history.
-            onSelectOnHost: (quality, service) {
+            onSelectOnHost: () {
               if (!mounted) return;
-              linkDownloadTracksToHost(
-                this.context,
-                ref,
-                tracks,
-                service: service,
-                quality: quality,
-              );
+              linkDownloadTracksToHost(this.context, ref, tracks);
             },
           );
         } else {

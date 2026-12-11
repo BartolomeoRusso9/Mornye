@@ -31,8 +31,9 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
   final void Function(String quality, String service) onSelect;
 
   /// Downloads on the paired host that runs downloads instead of this
-  /// device. With it and such a host, the picker asks where to download.
-  final void Function(String quality, String service)? onSelectOnHost;
+  /// device, with the host's own extensions and Settings. With it and such
+  /// a host, the picker asks where to download.
+  final VoidCallback? onSelectOnHost;
   final String? recommendedService;
 
   const DownloadServicePicker({
@@ -56,7 +57,7 @@ class DownloadServicePicker extends ConsumerStatefulWidget {
     String? coverUrl,
     String? recommendedService,
     required void Function(String quality, String service) onSelect,
-    void Function(String quality, String service)? onSelectOnHost,
+    VoidCallback? onSelectOnHost,
   }) {
     final mornye = context.isMornye;
 
@@ -114,14 +115,21 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
     return host == null ? null : linkDesktopName(host);
   }
 
-  /// Closes the picker and downloads [quality] from [service] where chosen.
+  /// Closes the picker and downloads [quality] from [service] here.
   void _choose(BuildContext context, String quality, String service) {
-    final onHost = _onHost ? widget.onSelectOnHost : null;
     Navigator.pop(context);
-    (onHost ?? widget.onSelect)(quality, service);
+    widget.onSelect(quality, service);
   }
 
-  /// This device or the host, and what the host does with the choice.
+  /// Closes the picker and downloads on the host, which picks the service,
+  /// format and quality from its own Settings.
+  void _downloadOnHost(BuildContext context) {
+    final onHost = widget.onSelectOnHost;
+    Navigator.pop(context);
+    onHost?.call();
+  }
+
+  /// This device or the host; with the host chosen, what it downloads with.
   Widget _destination(BuildContext context, String hostName) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
@@ -163,13 +171,15 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
               selected: {_onHost},
               onSelectionChanged: (value) => choose(value.first),
             ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.linkDownloadPickerHostNote,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+          if (_onHost) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.linkDownloadPickerHostNote(hostName),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -245,10 +255,8 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
         .where((ext) => ext.enabled && ext.hasDownloadProvider)
         .toList(growable: false);
     final hostName = _hostName();
-    // A host chosen with no extension here still downloads with its own.
     final onHost = _onHost && hostName != null;
     final hasProviders = downloadExtensions.isNotEmpty;
-    final canDownload = hasProviders || onHost;
     final qualityOptions = _getQualityOptions(downloadExtensions);
     if (context.isMornye && isDesktopPlatform) {
       return _buildDesktop(
@@ -269,7 +277,7 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
           ),
       // A provider without quality choices downloads at the saved quality,
       // as it does when the app does not ask.
-      if (qualityOptions.isEmpty && canDownload)
+      if (qualityOptions.isEmpty && hasProviders)
         _QualityOption(
           title: context.l10n.dialogDownload,
           subtitle: context.l10n.downloadNoQualityChoices,
@@ -319,80 +327,101 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
               ),
             ],
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-              child: Text(
-                context.l10n.downloadFrom,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: hasProviders
-                  ? Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final ext in downloadExtensions)
-                          _ServiceChip(
-                            key: ValueKey(ext.id),
-                            label: ext.displayName,
-                            isRecommended: widget.recommendedService == ext.id,
-                            healthServiceId: ext.hasServiceHealth
-                                ? ext.id
-                                : null,
-                            isSelected: _selectedService == ext.id,
-                            onTap: () => _selectService(ext),
-                            iconPath: ext.iconPath,
-                          ),
-                      ],
-                    )
-                  : _NoDownloadProviderHint(
-                      primaryText: context.l10n.extensionsNoDownloadProvider,
-                      secondaryText: context.l10n.storeAddRepoDescription,
-                    ),
-            ),
-            if (canDownload) ...[
+            // The host downloads with its own extensions and Settings: this
+            // device's services and qualities do not apply.
+            if (onHost)
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  context.isMornye ? 24 : 16,
-                  24,
-                  context.isMornye ? 12 : 8,
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    key: const ValueKey('download-picker-on-host'),
+                    onPressed: () => _downloadOnHost(context),
+                    icon: const AppIcon.adaptive(Icons.dns_outlined),
+                    label: Text(context.l10n.linkDownloadOnDesktop(hostName)),
+                  ),
                 ),
+              ),
+
+            if (!onHost) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
                 child: Text(
-                  context.l10n.downloadSelectQuality,
+                  context.l10n.downloadFrom,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              if (context.isMornye)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: RepaintBoundary(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var i = 0; i < qualityRows.length; i++) ...[
-                          if (i > 0)
-                            Divider(
-                              height: 0.5,
-                              indent: 52,
-                              endIndent: 16,
-                              color: MornyeTheme.metadataDividerColor(context),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: hasProviders
+                    ? Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final ext in downloadExtensions)
+                            _ServiceChip(
+                              key: ValueKey(ext.id),
+                              label: ext.displayName,
+                              isRecommended:
+                                  widget.recommendedService == ext.id,
+                              healthServiceId: ext.hasServiceHealth
+                                  ? ext.id
+                                  : null,
+                              isSelected: _selectedService == ext.id,
+                              onTap: () => _selectService(ext),
+                              iconPath: ext.iconPath,
                             ),
-                          qualityRows[i],
                         ],
-                      ],
+                      )
+                    : _NoDownloadProviderHint(
+                        primaryText: context.l10n.extensionsNoDownloadProvider,
+                        secondaryText: context.l10n.storeAddRepoDescription,
+                      ),
+              ),
+              if (hasProviders) ...[
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    24,
+                    context.isMornye ? 24 : 16,
+                    24,
+                    context.isMornye ? 12 : 8,
+                  ),
+                  child: Text(
+                    context.l10n.downloadSelectQuality,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                )
-              else
-                SettingsGroup(connected: true, children: qualityRows),
+                ),
+                if (context.isMornye)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: RepaintBoundary(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < qualityRows.length; i++) ...[
+                            if (i > 0)
+                              Divider(
+                                height: 0.5,
+                                indent: 52,
+                                endIndent: 16,
+                                color: MornyeTheme.metadataDividerColor(
+                                  context,
+                                ),
+                              ),
+                            qualityRows[i],
+                          ],
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  SettingsGroup(connected: true, children: qualityRows),
+              ],
             ],
 
             const SizedBox(height: 16),
@@ -430,7 +459,7 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
             display.label,
             display.description,
           ),
-      if (qualityOptions.isEmpty && (downloadExtensions.isNotEmpty || onHost))
+      if (qualityOptions.isEmpty && downloadExtensions.isNotEmpty)
         (
           null,
           CupertinoIcons.arrow_down_circle,
@@ -480,65 +509,68 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
             _destination(context, hostName),
             const SizedBox(height: 6),
           ],
-          DesktopSheetHeading(l10n.downloadFrom),
-          if (downloadExtensions.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  Text(
-                    l10n.extensionsNoDownloadProvider,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 16 / 13,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  Text(
-                    l10n.storeAddRepoDescription,
-                    style: TextStyle(
-                      fontSize: 11,
-                      height: 14 / 11,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            for (final (i, ext) in downloadExtensions.indexed)
-              DesktopSheetChoiceRow(
-                key: ValueKey(ext.id),
-                label: ext.displayName,
-                selected: _selectedService == ext.id,
-                leading: _DesktopServiceIcon(iconPath: ext.iconPath),
-                labelTrailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 6,
+          // The host downloads with its own extensions and Settings.
+          if (!onHost) ...[
+            DesktopSheetHeading(l10n.downloadFrom),
+            if (downloadExtensions.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
                   children: [
-                    if (widget.recommendedService == ext.id)
-                      Tooltip(
-                        message: '${ext.displayName} (Recommended)',
-                        excludeFromSemantics: true,
-                        child: Icon(
-                          CupertinoIcons.star_fill,
-                          size: 10,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                    Text(
+                      l10n.extensionsNoDownloadProvider,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 16 / 13,
+                        color: colorScheme.onSurface,
                       ),
-                    if (ext.hasServiceHealth)
-                      _ServiceHealthDot(serviceId: ext.id),
+                    ),
+                    Text(
+                      l10n.storeAddRepoDescription,
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 14 / 11,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
-                rule: i < downloadExtensions.length - 1,
-                onTap: () => _selectService(ext),
-              ),
-          if (qualityRows.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            DesktopSheetHeading(l10n.downloadSelectQuality),
-            ...qualityRows,
+              )
+            else
+              for (final (i, ext) in downloadExtensions.indexed)
+                DesktopSheetChoiceRow(
+                  key: ValueKey(ext.id),
+                  label: ext.displayName,
+                  selected: _selectedService == ext.id,
+                  leading: _DesktopServiceIcon(iconPath: ext.iconPath),
+                  labelTrailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      if (widget.recommendedService == ext.id)
+                        Tooltip(
+                          message: '${ext.displayName} (Recommended)',
+                          excludeFromSemantics: true,
+                          child: Icon(
+                            CupertinoIcons.star_fill,
+                            size: 10,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      if (ext.hasServiceHealth)
+                        _ServiceHealthDot(serviceId: ext.id),
+                    ],
+                  ),
+                  rule: i < downloadExtensions.length - 1,
+                  onTap: () => _selectService(ext),
+                ),
+            if (qualityRows.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              DesktopSheetHeading(l10n.downloadSelectQuality),
+              ...qualityRows,
+            ],
           ],
           DesktopSheetButtons(
             children: [
@@ -546,6 +578,13 @@ class _DownloadServicePickerState extends ConsumerState<DownloadServicePicker> {
                 label: l10n.dialogCancel,
                 onPressed: () => Navigator.pop(context),
               ),
+              if (onHost)
+                DesktopPushButton(
+                  key: const ValueKey('download-picker-on-host'),
+                  label: l10n.linkDownloadOnDesktop(hostName),
+                  accent: true,
+                  onPressed: () => _downloadOnHost(context),
+                ),
             ],
           ),
         ],
