@@ -7495,6 +7495,45 @@
   "@linkContinueNotFound": {
     "description": "Mornye Link: the phone has none of the tracks of the desktop queue"
   },
+  "linkDownloadTurnedOff": "I download sono disattivati su {name}",
+  "@linkDownloadTurnedOff": {
+    "description": "Mornye Link: a download sent to a paired server failed because the server turned off downloads from phones",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkDownloadNoQueue": "{name} non può eseguire download",
+  "@linkDownloadNoQueue": {
+    "description": "Mornye Link: a download sent to a paired server failed because the computer has no download queue",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkDownloadLinkUnresolved": "{name} non è riuscito ad aprire questo link. Controlla che abbia un'estensione per questo servizio",
+  "@linkDownloadLinkUnresolved": {
+    "description": "Mornye Link: a download sent to a paired server failed because the server could not resolve the link",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkDownloadRefused": "{name} ha rifiutato il download: {message}",
+  "@linkDownloadRefused": {
+    "description": "Mornye Link: a download sent to a paired server failed because the server refused it; message is the server's own reason, in English",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "linkRequestFailed": "Could not reach {name}",
   "@linkRequestFailed": {
     "description": "Mornye Link: a request to the paired desktop failed",
@@ -7545,6 +7584,32 @@
       "count": {
         "type": "int"
       },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkDownloadDestinationTitle": "Scarica su",
+  "@linkDownloadDestinationTitle": {
+    "description": "Mornye Link: title of the sheet that asks where Download all goes, this device or the paired host that runs downloads"
+  },
+  "linkDownloadDestinationThisDevice": "Questo dispositivo",
+  "@linkDownloadDestinationThisDevice": {
+    "description": "Mornye Link: option of the download destination sheet that downloads on the phone itself"
+  },
+  "linkDownloadPickerHostNote": "{name} scarica con le sue estensioni e le sue Impostazioni (formato, qualità, ALAC).",
+  "@linkDownloadPickerHostNote": {
+    "description": "Mornye Link: note under the This device / host switch of the download quality picker, with the host chosen; the host downloads with its own extensions and settings",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkDownloadDiscographyOnHost": "Scarica discografia su {name}",
+  "@linkDownloadDiscographyOnHost": {
+    "description": "Mornye Link: queues an artist's whole discography on the paired host that runs downloads",
+    "placeholders": {
       "name": {
         "type": "String"
       }

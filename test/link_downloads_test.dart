@@ -26,6 +26,14 @@ void main() {
     expect(body['playlistName'], 'Road Trip');
     expect(body.containsKey('quality'), isFalse);
 
+    final chosen = linkDownloadTracksBody(
+      [track],
+      service: 'example-service',
+      quality: 'HI_RES_LOSSLESS',
+    );
+    expect(chosen['quality'], 'HI_RES_LOSSLESS');
+    expect(chosen['service'], 'example-service');
+
     final bare = linkDownloadTracksBody([track], service: '', quality: null);
     expect(bare.keys, ['tracks']);
   });
@@ -130,5 +138,45 @@ void main() {
       expect(linkApplyDownloadDelta(before, message), isNull);
       expect(before.single.title, 'A');
     }
+  });
+
+  group('linkDownloadFailure', () {
+    test('sorts the host answers', () {
+      expect(
+        linkDownloadFailure(Exception('socket')),
+        LinkDownloadFailure.unreachable,
+      );
+      for (final code in ['unavailable', 'timeout', 'unauthorized']) {
+        expect(
+          linkDownloadFailure(LinkException(code)),
+          LinkDownloadFailure.unreachable,
+        );
+      }
+      expect(
+        linkDownloadFailure(
+          const LinkException(
+            'not_found',
+            'Downloads are turned off on this computer',
+          ),
+        ),
+        LinkDownloadFailure.turnedOff,
+      );
+      expect(
+        linkDownloadFailure(
+          const LinkException('not_found', 'Downloads are not available'),
+        ),
+        LinkDownloadFailure.noQueue,
+      );
+      expect(
+        linkDownloadFailure(
+          const LinkException('not_found', 'Could not resolve that link'),
+        ),
+        LinkDownloadFailure.linkUnresolved,
+      );
+      expect(
+        linkDownloadFailure(const LinkException('invalid', 'Malformed track')),
+        LinkDownloadFailure.refused,
+      );
+    });
   });
 }
